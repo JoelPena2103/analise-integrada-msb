@@ -2,4 +2,8 @@ msb_app/.streamlit/
 __pycache__/
 
 .venv/
+.env
+*.dump
+guia_migracao_servidor.pdf
 *:Zone.Identifier
+ql -h localhost -U msb -d msb_prod -c SELECT  FROM msb_maintenance WHERE status = 'Ativo' LIMIT 20
