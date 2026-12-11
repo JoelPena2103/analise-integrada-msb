@@ -7,3 +7,5 @@ __pycache__/
 guia_migracao_servidor.pdf
 *:Zone.Identifier
 ql -h localhost -U msb -d msb_prod -c SELECT  FROM msb_maintenance WHERE status = 'Ativo' LIMIT 20
+data_local/
+msb_app/data/*.csv
