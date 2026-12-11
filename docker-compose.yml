@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:18
+    container_name: msb_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-msb}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ficheiro .env}
+      POSTGRES_DB: ${POSTGRES_DB:-msb_prod}
+    ports:
+      # Só acessível no próprio servidor (DBeaver liga por túnel SSH).
+      # Para aceder direto pela Tailscale, use "<IP_TAILSCALE>:5432:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: ./msb_app
+    image: msb_app:latest
+    container_name: msb_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Para expor só na rede Tailscale, use "<IP_TAILSCALE>:8501:8501"
+      - "${APP_PORT:-8501}:8501"
+    volumes:
+      # Password da app + ligação à BD (host = "db"; ver secrets.docker.toml.example)
+      - ./msb_app/.streamlit/secrets.docker.toml:/app/.streamlit/secrets.toml:ro
+
+volumes:
+  pgdata:
